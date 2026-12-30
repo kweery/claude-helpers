@@ -1,0 +1,31 @@
+name: Something doesn't work
+description: Report a problem with a plugin
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Leave out private paths, keys and code you can't share.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can someone else make it happen?
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Windows, Linux, macOS]
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: The version of the plugin, and for ai-teammates what `node scripts/teammate.mjs doctor` prints.

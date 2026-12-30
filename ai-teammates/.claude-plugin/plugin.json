@@ -1,6 +1,9 @@
 {
   "name": "ai-teammates",
   "description": "Lets Claude work with other AI coding tools, Codex and Antigravity, as teammates: hand them coding jobs, have them review changes, ask them for a second opinion.",
-  "version": "0.3.0",
+  "version": "0.3.1",
+  "author": { "name": "kweery" },
+  "repository": "https://github.com/kweery/claude-helpers",
+  "license": "MIT",
   "keywords": ["codex", "antigravity", "gemini", "teammate", "code-review", "delegation"]
 }

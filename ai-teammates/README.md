@@ -32,7 +32,7 @@ In Claude Code:
 
 | | Windows | Linux | macOS |
 |---|---|---|---|
-| The plugin's own tests | pass | pass | not run yet |
+| The plugin's own tests | pass | pass | pass |
 | With the real Codex | tried | not tried yet | not tried yet |
 | With the real Antigravity | tried | not tried yet | not tried yet |
 
@@ -55,4 +55,4 @@ Antigravity's sandbox needs Windows 11 24H2 or newer, or a Linux that allows use
 
 `node scripts/teammate.mjs --help` lists the commands: `doctor`, `models`, `start`, `wait`, `stop`, `undo`, `jobs`. Start with `doctor` when something doesn't work. To add another teammate, describe its CLI in `scripts/teammates.mjs`.
 
-Run the tests with `node --test` in this folder. They use stand-ins for both tools, so they cost nothing.
+Run the tests with `node --test` in this folder. They use stand-ins for both tools, so they cost nothing. GitHub runs them on Windows, Linux and macOS for every pull request.

@@ -1,0 +1,21 @@
+name: main only from test
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]   # edited: also when its target branch changes
+
+permissions: {}
+
+jobs:
+  from-test:
+    name: comes from test
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          if [ "$FROM" != "$GITHUB_REPOSITORY:test" ]; then
+            echo "::error::Please change the base of this pull request to 'test'. 'main' only takes changes from there."
+            exit 1
+          fi
+        env:
+          FROM: ${{ github.event.pull_request.head.repo.full_name }}:${{ github.event.pull_request.head.ref }}
