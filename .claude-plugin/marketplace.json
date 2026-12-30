@@ -1,0 +1,12 @@
+{
+  "name": "claude-helpers",
+  "description": "Personal helpers for Claude Code",
+  "owner": { "name": "kweery" },
+  "plugins": [
+    {
+      "name": "codex-teammate",
+      "source": "./codex-teammate",
+      "description": "Lets Claude work with the Codex CLI as a teammate: hand it coding jobs, have it review changes, ask it for a second opinion."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "codex-teammate",
+  "description": "Lets Claude work with the Codex CLI as a teammate: hand it coding jobs, have it review changes, ask it for a second opinion.",
+  "version": "0.1.0",
+  "keywords": ["codex", "teammate", "code-review", "delegation"]
+}
