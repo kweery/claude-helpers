@@ -34,6 +34,7 @@ Add your local copy instead of the GitHub one: `/plugin marketplace add <path to
 <plugin>/skills/                   what Claude reads
 <plugin>/scripts/                  what the skills run
 <plugin>/tests/                    run with `node --test` in the plugin's folder
+.github/workflows/                 runs the tests on Windows, Linux and macOS
 ```
 
 `claude plugin validate .` checks the marketplace, `claude plugin validate <plugin>` a plugin.
