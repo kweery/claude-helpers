@@ -86,6 +86,22 @@ describe('jobs', { concurrency: 3 }, () => {
     assert.deepEqual(Object.keys((await p.run(['doctor', '--with', 'codex'])).teammates), ['codex'])
   })
 
+  test('the models of a teammate are listed as --model and --effort take them', async () => {
+    const p = project()
+    assert.deepEqual((await p.run(['models', '--with', 'codex'])).models, [{ model: 'big', efforts: ['low', 'high'] }])
+    assert.deepEqual((await p.run(['models', '--with', 'antigravity'])).models, [{ model: 'swift-2', efforts: ['low', 'high', 'xhigh'] }, { model: 'conductor', efforts: [] }])
+    assert.match((await p.run(['models', '--with', 'codex'], { env: { FAKE_NO_MODELS: '1' } })).error, /could not be read/)
+  })
+
+  test('a continued job keeps model and effort; another model starts with its own effort', async () => {
+    const p = project()
+    const first = await p.finish('read', {}, ['--model', 'm1', '--effort', 'high'])
+    const go = async (...args) => p.command((await p.finish('read', {}, ['--continue', first.job, ...args])).job)
+    assert.match(await go(), /-m m1 .*effort="high"/)
+    assert.match(await go('--effort', 'low'), /-m m1 .*effort="low"/)
+    assert.doesNotMatch(await go('--model', 'm2'), /effort/)
+  })
+
   test('bad requests are refused before anything starts', async () => {
     const p = project()
     const plain = fs.mkdtempSync(path.join(base, 'plain'))

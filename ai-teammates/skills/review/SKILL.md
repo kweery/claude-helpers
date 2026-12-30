@@ -11,7 +11,7 @@ If the project's instructions forbid sharing its code with other AI services, us
 
 ## Who
 
-`--with codex` (OpenAI) or `--with antigravity` (Google's `agy`, Gemini models). The user's choice counts, in this conversation or in `CLAUDE.md`. Otherwise use `codex`, or `antigravity` when Codex wrote the change. Just start; when that fails because it is not installed or logged in, use the other and say so.
+`--with codex` (OpenAI) or `--with antigravity` (Google's `agy`, Gemini and some other models). The user's choice counts, in this conversation or in `CLAUDE.md`. Otherwise use `codex`, or `antigravity` when Codex wrote the change. Just start; when that fails because it is not installed or logged in, use the other and say so.
 
 Use both when the user asks for it, or when a mistake would be costly: security, money, data that cannot be restored. Reviews only read, so they can run side by side: two `start` calls, each returns at once with its own job, then one `wait` for each.
 
@@ -23,6 +23,8 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/teammate.mjs" wait --job <job>
 ```
 
 Run `wait` with `run_in_background: true`; you are told when it ends, also after your turn is over. Where that is not possible, run it in the foreground with `--max-s 570` and a timeout of 600000, and repeat while the status is `running`. With `status: done` the findings are in `reply`; anything else is a review that did not happen, and `reason` says why.
+
+It runs on the user's own model settings. Only when the user asks for something else, now or in `CLAUDE.md`, pass `--model <name>`, `--effort <level>` or both. Look them up, do not guess them: `node "${CLAUDE_PLUGIN_ROOT}/scripts/teammate.mjs" models --with <teammate>`. When the list does not have what they asked for, don't start: say what it does have. The names fit one teammate only, so leave them out when you have to use the other one.
 
 Pick one target: `--uncommitted`, `--base <branch>` (this branch against its base) or `--commit <sha>`.
 

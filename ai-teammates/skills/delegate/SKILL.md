@@ -18,7 +18,7 @@ If the project's instructions forbid sharing its code with other AI services, us
 | `--with` | Whose | Good to know |
 |---|---|---|
 | `codex` | OpenAI's Codex CLI | On Windows its sandbox often stops test runners, so expect to run the tests for it. |
-| `antigravity` | Google's Antigravity CLI (`agy`), Gemini models | Usually runs the tests itself. |
+| `antigravity` | Google's Antigravity CLI (`agy`), Gemini and some other models | Usually runs the tests itself. |
 
 The user's choice counts, in this conversation or in `CLAUDE.md`. Otherwise use `codex`. Just start; when that fails because it is not installed or logged in, or it keeps failing, use the other one and say so. (`node "${CLAUDE_PLUGIN_ROOT}/scripts/teammate.mjs" doctor` checks both.)
 
@@ -47,7 +47,13 @@ Run `wait` with `run_in_background: true`; you are told when it ends, also after
 
 While a teammate writes, nobody else should edit files in that tree: every change made in that time is counted as the teammate's, and `undo` would take it back. Tell the user so when you start the job. Read, plan, or work elsewhere yourself.
 
-A teammate runs on the user's own model settings. Pass `--model` or `--effort` only when the user asks.
+A teammate runs on the user's own model settings. Only when the user asks for something else, now or in `CLAUDE.md`, pass `--model <name>`, `--effort <level>` or both. Look the names up; do not guess them:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/teammate.mjs" models --with antigravity
+```
+
+"Gemini Carbon on high" becomes `--model gemini-4-carbon --effort high`. When the list does not have what they asked for, don't start: say what it does have. The names fit one teammate only, so leave them out when you have to use the other one. A continued job keeps both; a new `--model` alone drops the earlier effort.
 
 ## 4. Act on the result
 

@@ -1,6 +1,6 @@
 ---
 name: consult
-description: Use when a second opinion from another AI would help - the user says "ask Codex", "what does Antigravity think", "ask Gemini", "ask agy", "ask both", "get another view" - or when you are stuck: two attempts at the same bug have failed, the cause is unclear, or a design choice is hard to reverse and you are not sure.
+description: Use when a second opinion from another AI would help - the user says "ask Codex", "what does Antigravity think", "ask Gemini", "ask agy", "ask both", "get another view" - or asks which models they have, or when you are stuck: two attempts at the same bug have failed, the cause is unclear, or a design choice is hard to reverse and you are not sure.
 ---
 
 # Ask a teammate for its view
@@ -11,7 +11,7 @@ If the project's instructions forbid sharing its code with other AI services, us
 
 ## Who
 
-`--with codex` (OpenAI) or `--with antigravity` (Google's `agy`, Gemini models). The user's choice counts, in this conversation or in `CLAUDE.md`. Otherwise use `codex`. Just start; when that fails because it is not installed or logged in, use the other and say so.
+`--with codex` (OpenAI) or `--with antigravity` (Google's `agy`, Gemini and some other models). The user's choice counts, in this conversation or in `CLAUDE.md`. Otherwise use `codex`. Just start; when that fails because it is not installed or logged in, use the other and say so.
 
 Ask both when the user wants it, or when the choice is hard to reverse. Give both the same question and start them at the same moment, so neither answer colours the other.
 
@@ -25,6 +25,8 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/teammate.mjs" wait --job <job>
 ```
 
 Run `wait` with `run_in_background: true`, and go on with other work or end your turn; you are told when it ends. Where that is not possible, run it in the foreground with `--max-s 570` and a timeout of 600000, and repeat while the status is `running`. With `status: done` the answer is in `reply`; otherwise `reason` says what went wrong.
+
+It runs on the user's own model settings. Only when the user asks for something else, now or in `CLAUDE.md`, pass `--model <name>`, `--effort <level>` or both. Look them up, do not guess them: `node "${CLAUDE_PLUGIN_ROOT}/scripts/teammate.mjs" models --with <teammate>`. When the list does not have what they asked for, don't start: say what it does have. The names fit one teammate only, so leave them out when you have to use the other one.
 
 Always go through the script, never `codex` or `agy` directly: the script keeps them inside their sandbox.
 

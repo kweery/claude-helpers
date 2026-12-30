@@ -36,6 +36,7 @@ const PICK_UPS = 3      // how often a run that was cut off is taken up again
 const USAGE = `usage: node teammate.mjs <command> [options]     every command prints one JSON object
 
   doctor [--with <teammate>]      who is installed and logged in?
+  models --with <teammate>        which models and effort levels it offers
   start --with codex|antigravity  start a job in the background; prints its id
         --mode write|read|review  change files, answer a question, or review a change
         [--dir <folder>]          the project (default: current folder)
@@ -380,7 +381,7 @@ async function start(o) {
     if (mode === 'write') await claim(root, id)
     const job = {
       id, with: who, mode, dir: slash(root || dir), root, session, continues: previous?.id || null, limitMin, startedAt: Date.now(),
-      model: o.model || previous?.model || null, effort: o.effort || previous?.effort || null,
+      model: o.model || previous?.model || null, effort: o.effort || (o.model ? null : previous?.effort) || null,
     }
     let prompt = null
     if (mode === 'write') {
@@ -646,15 +647,30 @@ async function jobs(o) {
   }) }
 }
 
+// Asks a CLI something about itself; this is no job.
+function asker(mate) {
+  const [cmd, ...pre] = mate.program()
+  const ask = (...args) => spawnSync(cmd, [...pre, ...args], { encoding: 'utf8', env: { ...process.env, ...mate.env }, maxBuffer: 64e6, timeout: 30e3, windowsHide: true })
+  return Object.assign(ask, { program: slash(pre[0] || cmd) })
+}
+
+function models(o) {
+  const mate = teammate(o.with)
+  const r = asker(mate)(...mate.models.args)
+  let found = []
+  try { found = mate.models.read(r.stdout) } catch { /* not in the form we know */ }
+  if (!found.length) throw new Problem(`${mate.label}'s list of models could not be read. ${oneLine(r.error?.message || r.stderr)}`)
+  return { ok: true, with: o.with, models: found }
+}
+
 function doctor(o) {
   const check = mate => {
     try {
-      const [cmd, ...pre] = mate.program()
-      const ask = (...args) => spawnSync(cmd, [...pre, ...args], { encoding: 'utf8', timeout: 30e3, windowsHide: true })
+      const ask = asker(mate)
       const version = ask('--version')
       if (version.status !== 0) return { ok: false, error: `it does not run: ${oneLine(version.error?.message || version.stderr)}` }
       const ok = ask(...mate.login.args).status === 0
-      return { ok, program: slash(pre[0] || cmd), version: version.stdout.trim(), loggedIn: ok, ...(ok ? {} : { fix: mate.login.fix }) }
+      return { ok, program: ask.program, version: version.stdout.trim(), loggedIn: ok, ...(ok ? {} : { fix: mate.login.fix }) }
     } catch (e) { return { ok: false, error: oneLine(e.message) } }
   }
   const teammates = o.with ? { [o.with]: check(teammate(o.with)) } : Object.fromEntries(Object.entries(TEAMMATES).map(([name, mate]) => [name, check(mate)]))
@@ -664,7 +680,7 @@ function doctor(o) {
 // ---- command line ----
 
 const COMMANDS = {
-  doctor: [doctor, 'with'], wait: [wait, 'job', 'max-s'], stop: [stop, 'job'], undo: [undo, 'job', '!force'], jobs: [jobs, 'dir'],
+  doctor: [doctor, 'with'], models: [models, 'with'], wait: [wait, 'job', 'max-s'], stop: [stop, 'job'], undo: [undo, 'job', '!force'], jobs: [jobs, 'dir'],
   start: [start, 'with', 'mode', 'dir', 'brief', 'continue', 'base', 'commit', '!uncommitted', 'model', 'effort', 'limit-min'],
   'run-job': [o => runJob(o).catch(e => save(o.job, 'end.json', { exit: null, stopped: null, error: oneLine(e.message), endedAt: Date.now() })).finally(() => process.exit()), 'job'],
 }

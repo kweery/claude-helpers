@@ -10,6 +10,10 @@ Lets Claude Code work with other AI coding tools as teammates: OpenAI's [Codex C
 
 You can also just say it: "let Codex build this", "ask Antigravity why this fails", "have both review my branch". If you don't say who, Claude takes Codex when it is there. To change that, put a line in your `CLAUDE.md`, such as "Use Antigravity for coding jobs".
 
+## Model and effort
+
+Each teammate uses the model and effort from your own settings for that tool, unless you say otherwise: "let Codex do this with effort low", "ask Gemini Carbon on high", "which models does Antigravity have?". If a model or level isn't available, Claude tells you what is. A continued job keeps the choice. For a standing choice, put it in your `CLAUDE.md`, such as "Codex reviews with effort high".
+
 ## Install
 
 You need Node 20+, git, and at least one of the two:
@@ -42,7 +46,6 @@ Antigravity's sandbox needs Windows 11 24H2 or newer, or a Linux that allows use
 - **Your uncommitted work can stay where it is.** Each write job records the tree before and after, so Claude can show what the teammate changed and take only that back. Files ignored by git, and changes inside submodules, are not recorded and cannot be undone.
 - **Don't edit the project while a teammate is writing in it.** Anything that changes between start and end counts as the teammate's, so an undo would take your edits back too. To keep working, ask Claude to give it a separate git worktree.
 - **One writer at a time per working tree.** A second job is refused until the first is done. Reviews and questions can run side by side.
-- **Model and effort** come from your own settings for that tool unless you ask for something else.
 - **What it keeps** is in `~/.ai-teammates`: briefs, replies, and a copy of each project a teammate has written in, without the files git ignores. It is removed when a job starts and the last one was more than 14 days ago; delete the folder to remove it sooner. The first job in a large project takes a little longer to start, because of that copy. Codex and Antigravity also keep each session in their own history.
 - **Antigravity does not update itself during a job.** It does when you use it yourself, or with `agy update`.
 - **On Windows**, a program a teammate starts and forgets, such as a dev server, can go on running after the job. They are told to stop what they start.
@@ -50,6 +53,6 @@ Antigravity's sandbox needs Windows 11 24H2 or newer, or a Linux that allows use
 
 ## The script
 
-`node scripts/teammate.mjs --help` lists the commands: `doctor`, `start`, `wait`, `stop`, `undo`, `jobs`. Start with `doctor` when something doesn't work. To add another teammate, describe its CLI in `scripts/teammates.mjs`.
+`node scripts/teammate.mjs --help` lists the commands: `doctor`, `models`, `start`, `wait`, `stop`, `undo`, `jobs`. Start with `doctor` when something doesn't work. To add another teammate, describe its CLI in `scripts/teammates.mjs`.
 
 Run the tests with `node --test` in this folder. They use stand-ins for both tools, so they cost nothing.

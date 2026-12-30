@@ -5,6 +5,10 @@ import { planIn, work } from './fake-work.mjs'
 const args = process.argv.slice(2)
 if (args[0] === '--version') { console.log('9.9.9'); process.exit(0) }
 if (args[0] === 'login') process.exit(process.env.FAKE_LOGGED_OUT ? 1 : 0)
+if (args[0] === 'models') {
+  console.log('Fetching available models...\nswift-2-high\tSwift (High)\nswift-2-xhigh\tSwift (XHigh)\nswift-2-low\tSwift (Low)\nconductor\tConductor')
+  process.exit(0)
+}
 const after = name => (args.includes(name) ? args[args.indexOf(name) + 1] : null)
 const content = JSON.parse(fs.readFileSync(0, 'utf8')).message.content
 // Every run of one job, for the tests to look at. The plan stays that of the first.

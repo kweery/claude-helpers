@@ -3,6 +3,7 @@
 //
 //   label, install, login     for messages and the doctor
 //   program()                 the command that starts its CLI
+//   models                    how to ask it for its models, and how to read the answer: [{ model, efforts }]
 //   begin(job, prompt, file)  its arguments, and the file it gets as input (`file` gives a path in the job's folder)
 //   env                       what is set for it on top of the user's own environment
 //   read(file)                what came out: { session, reply, error, refused, cutOff }; the runner marks each new run
@@ -46,6 +47,10 @@ const codex = {
   program: () => find('AI_TEAMMATES_CODEX', WIN ? ['codex.exe', 'node_modules/@openai/codex/bin/codex.js'] : ['codex'],
     'the codex CLI is not on PATH. Install it with `npm install -g @openai/codex`, then run `codex login`'),
   ownsReview: true,
+  models: {
+    args: ['debug', 'models'],
+    read: out => JSON.parse(out).models.filter(m => m.visibility === 'list').map(m => ({ model: m.slug, efforts: m.supported_reasoning_levels.map(l => l.effort) })),
+  },
   limits: {
     write: 'Your sandbox has no network and may refuse to let one program start another (EPERM, "permission denied").',
     read: '',
@@ -81,6 +86,19 @@ const antigravity = {
   program: () => find('AI_TEAMMATES_ANTIGRAVITY', WIN ? ['agy.exe'] : ['agy'],
     'the Antigravity CLI (agy) is not on PATH. See https://antigravity.google/docs/install, then run `agy login`'),
   staysInFolder: true,
+  models: {
+    args: ['models'],
+    // One line for each model and effort: `name-high<tab>Name (High)`. It takes the bare name together with --effort, but
+    // refuses a name that ends in one effort next to another.
+    read(out) {
+      const levels = ['low', 'medium', 'high', 'xhigh', 'max'], found = new Map()
+      for (const [, name] of out.matchAll(/^(\S+)\t/gm)) {
+        const [, model, effort] = /^(.+?)(?:-(low|medium|high|xhigh|max))?$/.exec(name)
+        found.set(model, [...(found.get(model) || []), ...(effort ? [effort] : [])])
+      }
+      return [...found].map(([model, efforts]) => ({ model, efforts: levels.filter(l => efforts.includes(l)) }))
+    },
+  },
   env: { AGY_CLI_DISABLE_AUTO_UPDATE: 'true' },   // an update it starts would be cut off when the job ends
   limits: {
     write: 'Your sandbox has no network. Nobody can approve anything while you work: do not ask to run a command outside the sandbox, and use your file tools only inside this folder.',
