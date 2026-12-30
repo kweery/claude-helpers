@@ -14,6 +14,8 @@ Nobody pushes to either branch directly, and @kweery approves and merges every p
 3. Run the checks below.
 4. Open the pull request against `test` and say what it changes and why.
 
+GitHub then runs the tests on Windows, Linux and macOS. For a pull request from a fork they start once the maintainer has looked at it.
+
 ## Checks
 
 You need Node 20+, git and [Claude Code](https://claude.com/claude-code).
