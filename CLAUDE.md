@@ -2,6 +2,12 @@
 
 A Claude Code plugin marketplace. This repository is public: no names of employers or clients, no private paths, addresses or keys.
 
+## How changes get in
+
+- Never push to `main` or `test`; GitHub refuses it. Make a branch from `test` and open a pull request against `test`.
+- `main` is what people install. It only changes through a pull request from `test`.
+- Only the maintainer approves and merges. Never merge a pull request, use the owner's bypass, or loosen the rules on GitHub unless they ask for exactly that.
+
 ## Keep the READMEs true
 
 Update them in the same commit as the change they describe:
