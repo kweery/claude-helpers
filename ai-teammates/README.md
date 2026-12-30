@@ -32,7 +32,7 @@ In Claude Code:
 
 | | Windows | Linux | macOS |
 |---|---|---|---|
-| The plugin's own tests | pass | pass | not run yet |
+| The plugin's own tests | pass | pass | pass |
 | With the real Codex | tried | not tried yet | not tried yet |
 | With the real Antigravity | tried | not tried yet | not tried yet |
 
