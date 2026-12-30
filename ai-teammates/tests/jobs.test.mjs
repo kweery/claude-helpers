@@ -3,11 +3,11 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, test } from 'node:test'
-import { signalOf } from '../scripts/codex.mjs'
+import { signalOf } from '../scripts/teammate.mjs'
 import { alive, base, project } from './helper.mjs'
 
 describe('jobs', { concurrency: 3 }, () => {
-  test('a job continues in the same Codex session', async () => {
+  test('a job continues in the same session', async () => {
     const p = project()
     const first = await p.finish('write', { write: { 'a.txt': 'A\n' }, reply: 'HELP: run npm test' }, ['--model', 'm1'])
     assert.equal(first.signal, 'help')
@@ -29,7 +29,7 @@ describe('jobs', { concurrency: 3 }, () => {
 
   test('review: the native one without a brief, an instructed one with', async () => {
     const p = project()
-    const s = await p.run(['start', '--mode', 'review', '--dir', p.dir, '--base', 'main'], { env: { FAKE_CODEX: '{"reply":"- [P1] Bug"}' } })
+    const s = await p.run(['start', '--with', 'codex', '--mode', 'review', '--dir', p.dir, '--base', 'main'], { env: { FAKE_PLAN: '{"reply":"- [P1] Bug"}' } })
     const r = await p.run(['wait', '--job', s.job, '--max-s', '30'])
     assert.equal(r.reply, '- [P1] Bug')
     assert.match(p.command(s.job), /exec review --base main .*sandbox_mode="read-only"/)
@@ -47,7 +47,7 @@ describe('jobs', { concurrency: 3 }, () => {
     assert.equal((await p.run(['stop', '--job', first.job])).status, 'stopped')
   })
 
-  test('stop ends Codex and what it started, and still reports the changes', async () => {
+  test('stop ends the CLI and what it started, and still reports the changes', async () => {
     const p = project()
     const pidFile = path.join(base, 'child-pid')
     const s = await p.start('write', { write: { 'a.txt': 'half' }, child: pidFile, sleep: 60000 })
@@ -71,19 +71,29 @@ describe('jobs', { concurrency: 3 }, () => {
     assert.deepEqual([failed.status, failed.reason], ['failed', 'usage limit reached'])
     const empty = await p.finish('read', { reply: '' })
     assert.equal(empty.status, 'failed')
-    const missing = await p.run(['doctor'], { env: { CODEX_TEAMMATE_BIN: '', PATH: base, Path: base } })
-    assert.match(missing.error, /not on PATH/)
+    assert.match(empty.reason, /without an answer/)
+  })
+
+  test('the doctor looks at every teammate, and one that is missing does not hide the other', async () => {
+    const p = project()
+    const { ok, teammates } = await p.run(['doctor'], { env: { AI_TEAMMATES_CODEX: '', PATH: base, Path: base } })
+    assert.deepEqual([ok, teammates.codex.ok, teammates.antigravity.ok], [true, false, true])
+    assert.match(teammates.codex.error, /not on PATH/)
     const out = await p.run(['doctor'], { env: { FAKE_LOGGED_OUT: '1' } })
-    assert.match(out.fix, /codex login/)
+    assert.equal(out.ok, false)
+    assert.match(out.teammates.codex.fix, /codex login/)
+    assert.match(out.teammates.antigravity.fix, /agy login/)
+    assert.deepEqual(Object.keys((await p.run(['doctor', '--with', 'codex'])).teammates), ['codex'])
   })
 
   test('bad requests are refused before anything starts', async () => {
     const p = project()
     const plain = fs.mkdtempSync(path.join(base, 'plain'))
-    const no = async (args, why) => assert.match((await p.run(['start', '--dir', p.dir, ...args], { stdin: ' ' })).error, why)
+    const no = async (args, why) => assert.match((await p.run(['start', '--with', 'codex', '--dir', p.dir, ...args], { stdin: ' ' })).error, why)
     await no(['--mode', 'write'], /--brief/)
     await no(['--mode', 'write', '--brief', '-'], /empty/)
     await no(['--mode', 'paint'], /--mode/)
+    await no(['--mode', 'read', '--with', 'constructor'], /codex or antigravity/)
     await no(['--mode', 'review', '--base', '--output=x'], /base/)
     await no(['--mode', 'review', '--base', 'x', '--uncommitted'], /only one/)
     await no(['--mode', 'review', '--dir', plain], /git repository/)
@@ -119,16 +129,16 @@ describe('jobs', { concurrency: 3 }, () => {
     const s = await p.start('write', { write: { 'a.txt': 'half' }, sleep: 60000 })
     const info = path.join(p.home, 'jobs', s.job, 'processes.json')
     for (let i = 0; i < 150 && !(fs.existsSync(info) && p.read('a.txt') === 'half'); i++) await new Promise(r => setTimeout(r, 100))
-    const { runner, codex } = JSON.parse(fs.readFileSync(info, 'utf8'))
+    const { runner, cli } = JSON.parse(fs.readFileSync(info, 'utf8'))
     process.kill(runner, 'SIGKILL')
     await new Promise(r => setTimeout(r, 700))
     fs.utimesSync(path.join(p.home, 'jobs', s.job, 'beat'), 0, 0)   // as if a while went by
     assert.equal((await p.run(['wait', '--job', s.job, '--max-s', '1'])).status, 'lost')
-    // On Windows Codex ends together with its runner; elsewhere it runs on, and must keep the tree.
-    if (alive(codex)) assert.match((await p.start('write', {})).error, /already writing/)
+    // On Windows the CLI ends together with its runner; elsewhere it runs on, and must keep the tree.
+    if (alive(cli)) assert.match((await p.start('write', {})).error, /already writing/)
     const r = await p.run(['stop', '--job', s.job])
     assert.deepEqual([r.status, r.changed], ['stopped', [{ change: 'M', path: 'a.txt' }]])
-    assert.equal(alive(codex), false)
+    assert.equal(alive(cli), false)
     const no = await p.run(['undo', '--job', s.job])
     assert.match(no.error, /recorded late/, 'someone else may have made these changes')
     assert.ok((await p.run(['undo', '--job', s.job, '--force'])).ok)
@@ -159,6 +169,6 @@ describe('jobs', { concurrency: 3 }, () => {
     assert.equal('diffAll' in first, false)
     p.write('mine.txt', 'edited in between\n')
     const third = await p.finish('write', { write: { 'a.txt': 'AAA\n' } }, ['--continue', next.job])
-    assert.deepEqual(['diffAll' in third, third.earlierDiffs.length], [false, 2], 'an edit in between is not shown as Codex\'s')
+    assert.deepEqual(['diffAll' in third, third.earlierDiffs.length], [false, 2], 'an edit in between is not shown as the teammate\'s')
   })
 })

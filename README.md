@@ -4,7 +4,7 @@ Personal helpers for [Claude Code](https://claude.com/claude-code), packaged as 
 
 | Plugin | What it does |
 |---|---|
-| [codex-teammate](codex-teammate/README.md) | Lets Claude work with the Codex CLI as a teammate: hand it coding jobs, have it review changes, ask it for a second opinion. |
+| [ai-teammates](ai-teammates/README.md) | Lets Claude work with other AI coding tools, Codex and Antigravity, as teammates: hand them coding jobs, have them review changes, ask them for a second opinion. |
 
 ## Install
 
@@ -12,7 +12,7 @@ In Claude Code:
 
 ```
 /plugin marketplace add kweery/claude-helpers
-/plugin install codex-teammate@claude-helpers
+/plugin install ai-teammates@claude-helpers
 ```
 
 Each plugin's own README says what else it needs and what to know before you use it.
@@ -21,7 +21,7 @@ To get a newer version later, in a terminal:
 
 ```
 claude plugin marketplace update claude-helpers
-claude plugin update codex-teammate@claude-helpers
+claude plugin update ai-teammates@claude-helpers
 ```
 
 ## Work on it

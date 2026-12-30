@@ -5,7 +5,7 @@ import { describe, test } from 'node:test'
 import { project } from './helper.mjs'
 
 describe('what a job changed, and undo', { concurrency: 3 }, () => {
-  test('a write job reports exactly what Codex changed, not the work that was already there', async () => {
+  test('a write job reports exactly what the teammate changed, not the work that was already there', async () => {
     const p = project()
     p.write('mine.txt', 'mine, unfinished\n'); p.write('untracked.txt', 'also mine\n')
     const r = await p.finish('write', { write: { 'a.txt': 'A\n', 'new file.txt': 'n\n' }, delete: ['b.txt'] })
@@ -16,7 +16,7 @@ describe('what a job changed, and undo', { concurrency: 3 }, () => {
     assert.match(execFileSync(r.diff, { shell: true, encoding: 'utf8' }), /\+A/)
   })
 
-  test('undo takes back Codex\'s changes and keeps uncommitted work byte for byte', async () => {
+  test('undo takes back the job\'s changes and keeps uncommitted work byte for byte', async () => {
     const p = project({ crlf: true })
     p.write('mine.txt', 'mine\r\nmixed\nendings\r\n'); p.write('untracked.txt', 'also\r\nmine\n')
     p.write('b.txt', 'staged\n'); p.git('add', 'b.txt')
@@ -30,7 +30,7 @@ describe('what a job changed, and undo', { concurrency: 3 }, () => {
     assert.equal(p.git('diff', '--cached', '--name-only').trim(), 'b.txt', 'staged work stays staged')
   })
 
-  test('undo refuses when a file was edited after Codex finished, unless forced', async () => {
+  test('undo refuses when a file was edited after the job finished, unless forced', async () => {
     const p = project()
     const r = await p.finish('write', { write: { 'a.txt': 'A\n' } })
     p.write('a.txt', 'edited since\n')
@@ -51,7 +51,7 @@ describe('what a job changed, and undo', { concurrency: 3 }, () => {
 
   // Each of these once lost or damaged someone's work, or hid a change.
 
-  test('a private file is kept when Codex removes the rule that ignored it', async () => {
+  test('a private file is kept when the teammate removes the rule that ignored it', async () => {
     const p = project()
     p.write('.gitignore', 'private.txt\nbuild/\n'); p.write('private.txt', 'secret\n')
     fs.mkdirSync(p.file('build')); p.write('build/out.js', 'out\n')
@@ -62,7 +62,7 @@ describe('what a job changed, and undo', { concurrency: 3 }, () => {
     assert.deepEqual([p.read('private.txt'), p.read('build/out.js'), p.read('.gitignore')], ['secret\n', 'out\n', 'private.txt\nbuild/\n'])
   })
 
-  test('undo does not write through a link Codex put in place of a file', async t => {
+  test('undo does not write through a link the teammate put in place of a file', async t => {
     const p = project()
     try { fs.symlinkSync('b.txt', p.file('probe')); fs.rmSync(p.file('probe')) } catch { return t.skip('no right to create links here') }
     p.git('config', 'core.symlinks', 'true')
@@ -121,7 +121,7 @@ describe('what a job changed, and undo', { concurrency: 3 }, () => {
     assert.deepEqual([p.read('a.txt'), p.read('mine.txt')], ['a\n', 'mine, unfinished\n'])
   })
 
-  test('undo refuses to remove a folder someone made where Codex deleted a file', async () => {
+  test('undo refuses to remove a folder someone made where the job deleted a file', async () => {
     const p = project()
     const r = await p.finish('write', { delete: ['a.txt'] })
     fs.mkdirSync(p.file('a.txt')); p.write('a.txt/new.txt', 'new work\n')
