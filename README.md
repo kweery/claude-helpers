@@ -37,3 +37,11 @@ Add your local copy instead of the GitHub one: `/plugin marketplace add <path to
 ```
 
 `claude plugin validate .` checks the marketplace, `claude plugin validate <plugin>` a plugin.
+
+## Contribute
+
+Contributions are welcome. Open pull requests against `test`; [CONTRIBUTING.md](CONTRIBUTING.md) says how. Report security problems [privately](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)
